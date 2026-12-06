@@ -638,13 +638,15 @@ const SDv=sub(TSE,TSW),SDl=len(SDv),SU=[SDv[0]/SDl,SDv[1]/SDl],SIN=[SU[1],-SU[0]
 const CPc=tr([TSW[0]+SU[0]*17.0+SIN[0]*3.7,TSW[1]+SU[1]*17.0+SIN[1]*3.7]);     // centro del tendejón
 function natural(p){const [e,s]=ES(p);const em=e-meander(s)*sstep(30,38,e)*(e<48?1:0);return prof(em)-HREF+.12*Math.sin(s*.35)*Math.cos(e*.27);}
 const CPlev=natural(CPc);
-const POOLc=tr([15.3,3.4]),POOLlev=natural(POOLc);
+const POOLc=tr([15.3,3.4]),POOLlev=-.05;   // explanada a nivel de la casa y la terraza
 function ground(x,z){const p=[x,z];let h=natural(p);
   let dh=inPoly(p,OUTG)?0:Infinity;if(dh)for(let i=0;i<OUTG.length;i++)dh=Math.min(dh,segDist0(p,OUTG[i],OUTG[(i+1)%OUTG.length]));
   h=-.04+(h+.04)*sstep(1.5,7,dh);
   const dc=len(sub(p,CPc));h=CPlev+(h-CPlev)*sstep(4.6,8.5,dc);
   const dp=len(sub(p,POOLc));h=POOLlev+(h-POOLlev)*sstep(4.2,8,dp);
+  {let dd=inPoly(p,DECK)?0:Infinity;if(dd)for(let i=0;i<DECK.length;i++)dd=Math.min(dd,segDist0(p,DECK[i],DECK[(i+1)%DECK.length]));h=.035+(h-.035)*sstep(1.0,6.5,dd);} // explanada bajo la terraza
   return h;}
+window.__g=(x,y)=>{const c=tr([x,y]);return ground(c[0],c[1]);};window.__PL=()=>POOLlev;
 function segDist0(p,a,b){const ab=sub(b,a),ap=sub(p,a),t=Math.max(0,Math.min(1,(ap[0]*ab[0]+ap[1]*ab[1])/(ab[0]**2+ab[1]**2||1)));return len(sub(p,[a[0]+ab[0]*t,a[1]+ab[1]*t]));}
 // cinta que se adapta al terreno (carretera, caminos, río, vía)
 function ribbon(ptsW,wd,mat,yfn,uvL=4){const pos=[],uv=[],idx=[];let acc=0;
@@ -707,12 +709,12 @@ const XG=[];  // objetos del jardín para el plano de situación
  const berry=(x,y,s)=>{const c=tr([x,y]);trunk(c,1.4*s,.13*s,.09*s);for(const [dx,dy,dz,r] of [[0,2.3,0,1.1],[-.6,1.9,.3,.8],[.6,2.0,-.3,.8]])blob([c[0]+dx*s,c[1]+dz*s],dy*s,r*s,mMad,1,.95,1);
    for(let i=0;i<30;i++){const th=rnd()*6.28,r=(.5+rnd()*.7)*s;const ch=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),mRed);ch.position.set(c[0]+Math.cos(th)*r,(1.6+rnd()*1.1)*s,c[1]+Math.sin(th)*r);scene.add(ch);}XG.push(['t',x,y,s]);};
  cedar(-7.5,-3.5,1.5);cedar(-12,1,1.1);
- tlab(-7.5,-3.5,15.5,'Cedro del Himalaya');tlab(-3.0,-2.5,5.4,'Cordyline (palmera)');tlab(5.8,-3.2,4.4,'Naranjo');tlab(9.6,0.6,3.8,'Cerezo');tlab(12.1,13.6,3.6,'Cerezo');
+ tlab(-7.5,-3.5,15.5,'Cedro del Himalaya');tlab(-3.0,-2.5,5.4,'Cordyline (palmera)');tlab(5.8,-3.2,4.4,'Naranjo');tlab(9.6,0.6,3.8,'Cerezo');
  tlab(15.5,-1.0,3.4,'Madroño');tlab(22.3,-4.6,9.0,'Falsa acacia (robinia)');tlab(-12,1,11,'Cedro');
  palm(-2.4,-1.6,4.2);palm(-3.6,-3.4,3.6);
  cherry(9.6,0.6,1.1);
  orange(5.8,-3.2);
- cherry(12.1,13.6,.95);robinia(23.7,-3.7,1.5);robinia(21,-5.5,1.3);
+ robinia(23.7,-3.7,1.5);robinia(21,-5.5,1.3);
  for(let x=6;x<46;x+=4.5)tree(x,29.5+rnd()*2,.9+rnd()*.6,rnd()<.5?lf:lf2); // arbolado del vecino sur
  // bosque de ribera (EP-A) hacia el río Pinzales
  for(let i=0;i<190;i++){const x=24+rnd()*60,y=-16+rnd()*58;const [ee]=ES(tr([x,y]));if(ee<31||(ee>39.5&&ee<47)||(ee>49.5&&ee<55.5))continue;
