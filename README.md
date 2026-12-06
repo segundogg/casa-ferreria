@@ -1,6 +1,6 @@
 # Casa Ferrería
 
-Comparador interactivo de la vivienda unifamiliar de La Ferrería (Aguda, Gijón). Muestra lado a lado dos versiones de la casa, en **plano**, **maqueta 3D** y **visita virtual**:
+Comparador interactivo de la vivienda unifamiliar de La Ferrería (Aguda, Xixón). Muestra lado a lado dos versiones de la casa, en **plano**, **maqueta 3D** y **visita virtual**:
 
 - **Versión A**: plano actual de los arquitectos.
 - **Versión B**: propuesta alternativa.

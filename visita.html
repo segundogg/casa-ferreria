@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Casa Ferrería · visita virtual</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sereno, de estudio de arquitectura
@@ -285,18 +289,23 @@ let plate=clip(UP,...lineC(VA,VB,false));
 plate=clip(plate,...lineC(P.T1,P.T2,true));
 if(area(plate)<0)plate.reverse();
 // escalera recta (16 peldaños) arranca en la cocina y desembarca en el distribuidor
-const S0=VER==='B'?tr([3.09,4.96]):tr([4.2,4.76]),S1=tr([2.25,9.18]),sAx=[(S1[0]-S0[0])/len(sub(S1,S0)),(S1[1]-S0[1])/len(sub(S1,S0))],sN_=[-sAx[1],sAx[0]],SL=len(sub(S1,S0)),SW=1.15;
-const stairRect=[[S0[0]+sN_[0]*SW/2,S0[1]+sN_[1]*SW/2],[S1[0]+sN_[0]*SW/2,S1[1]+sN_[1]*SW/2],[S1[0]-sN_[0]*SW/2,S1[1]-sN_[1]*SW/2],[S0[0]-sN_[0]*SW/2,S0[1]-sN_[1]*SW/2]];
+// versión A: escalera en U de los arquitectos (tramo largo junto a fachada este + meseta norte + tramo corto de vuelta)
+const UO=[3.983,5.91],Uu=[-0.444,0.896],Un=[0.896,0.444],UQ=(s,n)=>[UO[0]+Uu[0]*s+Un[0]*n,UO[1]+Uu[1]*s+Un[1]*n];
+const US0=.145,US1=3.70,UR=F1/18,UN1=12,UN2=6;
+const S0=VER==='B'?tr([3.09,4.96]):tr(UQ(US0,0)),S1=VER==='B'?tr([2.25,9.18]):tr(UQ(US1,0)),sAx=[(S1[0]-S0[0])/len(sub(S1,S0)),(S1[1]-S0[1])/len(sub(S1,S0))],sN_=[-sAx[1],sAx[0]],SL=len(sub(S1,S0)),SW=VER==='B'?1.15:.99;
+const U_LAND=[[2.745,5.005],[3.575,4.19],[4.75,5.475],UQ(US0,.495),UQ(US0,-.495),[3.45,5.625]].map(tr),U_SHORT=[[3.45,5.625],[2.745,5.005],[1.5,6.25],[2.61,7.315]].map(tr);
+const U_TM=lerp(U_SHORT[0],U_SHORT[1],.5),U_BM=lerp(U_SHORT[2],U_SHORT[3],.5),U_L2=len(sub(U_BM,U_TM)),U_W=[(U_BM[0]-U_TM[0])/U_L2,(U_BM[1]-U_TM[1])/U_L2];
+const stairRect=VER==='A'?[UQ(US1,.6),[4.75,5.475],[3.575,4.19],[1.5,6.25],[2.61,7.315],UQ(US1,-.6)].map(tr):[[S0[0]+sN_[0]*SW/2,S0[1]+sN_[1]*SW/2],[S1[0]+sN_[0]*SW/2,S1[1]+sN_[1]*SW/2],[S1[0]-sN_[0]*SW/2,S1[1]-sN_[1]*SW/2],[S0[0]-sN_[0]*SW/2,S0[1]-sN_[1]*SW/2]];
 let hole=clip(stairRect,...lineC(lerp(VA,[VA[0],VA[1]+.06],1),[VB[0],VB[1]+.06],false));
 const hl=[...hole];if(area(hl)>0)hl.reverse();
 slab(plate,F1-.25,F1,M.white,[hl]);
 flat(plate,F1+.005,M.floor,1.2,[hl]);
 const TER=pts('T1,T2,D,E');slab(TER,F1-.22,F1,M.white);flat(TER,F1+.004,M.oak,1.5);
 // peldaños
-for(let i=0;i<16;i++){const t0=i/16,t1=(i+1)/16,c=lerp(S0,S1,(t0+t1)/2),y=(i+1)*F1/16;
+if(VER==='B')for(let i=0;i<16;i++){const t0=i/16,t1=(i+1)/16,c=lerp(S0,S1,(t0+t1)/2),y=(i+1)*F1/16;
   box(c[0],c[1],SW,SL/16+.02,.06,y-.06,Math.atan2(sN_[1],sN_[0]),M.oak);
   box(c[0],c[1],SW,.025,F1/16,y-F1/16,Math.atan2(sN_[1],sN_[0]),M.white,false);}
-{const sp=[];const L=SL;// zanca blanca bajo la escalera
+if(VER==='B'){const sp=[];const L=SL;// zanca blanca bajo la escalera
   for(const sd of [1,-1]){const a=[S0[0]+sN_[0]*sd*SW/2,S0[1]+sN_[1]*sd*SW/2],b=[S1[0]+sN_[0]*sd*SW/2,S1[1]+sN_[1]*sd*SW/2];
     sp.push(a[0],0,a[1],b[0],0,b[1],b[0],F1,b[1],a[0],0,a[1],b[0],F1,b[1],a[0],.2,a[1]);
     COL.push({a,b,y0:0,y1:4.3});
@@ -320,6 +329,26 @@ for(let i=0;i<16;i++){const t0=i/16,t1=(i+1)/16,c=lerp(S0,S1,(t0+t1)/2),y=(i+1)*
     const mi=[sk[0]+sN_[0]*(SW/2-.03),sk[1]+sN_[1]*(SW/2-.03)];box(mi[0],mi[1],.45,.02,.55,1.1,Math.atan2(sAx[1],sAx[0]),new THREE.MeshStandardMaterial({color:0xcfd8dc,roughness:.05,metalness:.9}),false);}
   }
 
+if(VER==='A'){// escalera en U (plano de los arquitectos): 12 contrahuellas hasta la meseta norte + 6 de vuelta hasta la planta primera
+  const ang=Math.atan2(Un[1],Un[0]),Ls=(US1-US0)/UN1,W=(p,q)=>{const c=lerp(p,q,.5);return [c,len(sub(q,p)),Math.atan2(q[1]-p[1],q[0]-p[0])];};
+  const ori=P=>{const Q=[...P];if(area(Q)<0)Q.reverse();return Q;};
+  for(let i=0;i<UN1;i++){const sc=US1-(i+.5)*Ls,c=tr(UQ(sc,0)),y=(i+1)*UR;
+    box(c[0],c[1],SW,Ls+.01,y-.04,0,ang,M.white);box(c[0],c[1],SW,Ls+.02,.04,y-.04,ang,M.oak);}
+  slab(ori(U_LAND),0,UN1*UR-.04,M.white);slab(ori(U_LAND),UN1*UR-.04,UN1*UR,M.oak);
+  for(let i=0;i<UN2;i++){const t0=i/UN2,t1=(i+1)/UN2,y=(UN1+i+1)*UR,a=t=>lerp(U_SHORT[0],U_SHORT[3],t),b=t=>lerp(U_SHORT[1],U_SHORT[2],t);
+    const q=ori([a(t0),a(t1+.01),b(t1+.01),b(t0)]);slab(q,0,y-.04,M.white);slab(q,y-.04,y,M.oak);}
+  const walls=[[UQ(0,-.545),UQ(US1,-.545)],[UQ(-.73,.545),UQ(US1,.545)],[[4.75,5.475],[3.575,4.19]],[[3.575,4.19],[1.5,6.25]]].map(([p,q])=>[tr(p),tr(q)]);
+  for(const [p,q] of walls){const [c,L,r]=W(p,q);box(c[0],c[1],L+.1,.1,F1-.25,0,r,M.plaster);COL.push({a:p,b:q,y0:0,y1:4.3});}
+  COL.push({a:U_SHORT[2],b:U_SHORT[3],y0:0,y1:1.6});
+  // barandilla de vidrio Cube alrededor del hueco en planta primera
+  const BL=tr(UQ(US1,-.6)),BR=tr(UQ(US1,.6)),rails=[[BL,BR],[BR,tr([4.75,5.475])],[tr([4.75,5.475]),tr([3.575,4.19])],[tr([3.575,4.19]),U_SHORT[2]],[U_SHORT[3],BL]];
+  for(const [p,q] of rails){const [c,L,r]=W(p,q);const gl=new THREE.Mesh(new THREE.BoxGeometry(L,.95,.02),M.glass);gl.position.set(c[0],F1+.5,c[1]);gl.rotation.y=-r;scene.add(gl);
+    box(c[0],c[1],L,.05,.04,F1+.97,r,M.frame);COL.push({a:p,b:q,y0:F1-.2,y1:F1+1.1});}
+  // pasamanos de roble en los muros de los tramos
+  for(const [s0,s1,n,h0,h1] of [[US1,US0,.49,0,UN1*UR],[US1,US0,-.49,0,UN1*UR]]){const p=tr(UQ(s0,n)),q=tr(UQ(s1,n)),c=lerp(p,q,.5),L=len(sub(q,p)),y=(h0+h1)/2+.9;
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,Math.hypot(L,h1-h0),8),M.oak);m.position.set(c[0],y,c[1]);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(q[0]-p[0],h1-h0,q[1]-p[1]).normalize());scene.add(m);}
+}
 /* ================= tabiquería interior (plano de los arquitectos) ================= */
 function part(list,y0,mat=M.plaster){list.forEach(([a,b])=>{a=tr(a);b=tr(b);const L=len(sub(b,a)),c=lerp(a,b,.5);
   const h1=y0<1?Math.min(F1-.25,ceilZ(a)-.01,ceilZ(b)-.01):Math.min(ceilZ(a),ceilZ(b))-.01;
@@ -651,7 +680,7 @@ const XG=[];  // objetos del jardín para el plano de situación
        lv.position.set(c[0]+dx*.6+dir.x*L/2+Math.sin(dx*.15)*-hh/2,hh+dir.y*L/2,c[1]+dx*.3+dir.z*L/2);add(lv,false);}}XG.push(['p',x,y,1]);};
  /* ---- especies con su forma y su rótulo ---- */
  const TLBL=new THREE.Group();TLBL.userData.noLift=true;scene.add(TLBL);window.TLBL=TLBL;
- const tlab=window.tlab=(x,y,h,t)=>{const c=tr([x,y]);const sp=txtSpriteT(t);sp.position.set(c[0],ground(c[0],c[1])+h,c[1]);TLBL.add(sp);};
+ const tlab=window.tlab=(x,y,h,t)=>{return;const c=tr([x,y]);const sp=txtSpriteT(t);sp.position.set(c[0],ground(c[0],c[1])+h,c[1]);TLBL.add(sp);};
  function txtSpriteT(t){const cv=document.createElement('canvas');let g=cv.getContext('2d');g.font='600 40px Figtree,system-ui,sans-serif';const tw=g.measureText(t).width+36;cv.width=Math.ceil(tw);cv.height=70;g=cv.getContext('2d');
    g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.roundRect?g.roundRect(2,6,tw-4,58,12):g.rect(2,6,tw-4,58);g.fill();g.font='600 40px Figtree,system-ui,sans-serif';g.fillStyle='#2f5a24';g.textAlign='center';g.textBaseline='middle';g.fillText(t,cv.width/2,36);
    const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,sizeAttenuation:false}));sp.renderOrder=5;sp.scale.set(.042*cv.width/70,.042,1);return sp;}
@@ -1013,7 +1042,9 @@ function roomAt(p,lvl){for(const r of ROOMS){if(r.l===lvl&&(VER==='B'||r.n!=='Es
 
 /* ================= jugador: alturas, colisiones ================= */
 const footprint=OUTG;
-function stairT(p){const v=sub(p,S0),t=(v[0]*sAx[0]+v[1]*sAx[1])/SL,l=v[0]*sN_[0]+v[1]*sN_[1];return (t>=-.02&&t<=1.02&&Math.abs(l)<=SW/2)?Math.min(1,Math.max(0,t)):null;}
+function stairHA(p){if(inPoly(p,U_LAND))return UN1*UR;if(inPoly(p,U_SHORT)){const t=Math.min(1,Math.max(0,((p[0]-U_TM[0])*U_W[0]+(p[1]-U_TM[1])*U_W[1])/U_L2));return (UN1+UN2*t)*UR;}
+  const v=sub(p,tr(UO)),sc=v[0]*Uu[0]+v[1]*Uu[1],nn=v[0]*Un[0]+v[1]*Un[1];if(sc>=US0-.05&&sc<=US1+.03&&Math.abs(nn)<=.5){return Math.min(1,Math.max(0,(US1-sc)/(US1-US0)))*UN1*UR;}return null;}
+function stairT(p){if(VER==='A'){const h=stairHA(p);return h===null?null:h/F1;}const v=sub(p,S0),t=(v[0]*sAx[0]+v[1]*sAx[1])/SL,l=v[0]*sN_[0]+v[1]*sN_[1];return (t>=-.02&&t<=1.02&&Math.abs(l)<=SW/2)?Math.min(1,Math.max(0,t)):null;}
 function floorAt(p,feet){if(window.__exs){const h=window.__exs(p,feet);if(h!==null)return h;}const t=stairT(p);if(t!==null)return t*F1;if(feet>1.5&&(inPoly(p,plate)||inPoly(p,TER)))return F1+.005;return inPoly(p,footprint)?F0:inPoly(p,DECK)?.062:ground(p[0],p[1]);}
 function segDist(p,a,b){const ab=sub(b,a),ap=sub(p,a),t=Math.max(0,Math.min(1,(ap[0]*ab[0]+ap[1]*ab[1])/(ab[0]**2+ab[1]**2||1)));return len(sub(p,[a[0]+ab[0]*t,a[1]+ab[1]*t]));}
 const R=.2;
@@ -1083,7 +1114,7 @@ const VIEWS=[
  ['Vestíbulo de acceso',1.75,10.3,0,-0.15],
  ['Salón y cristalera',4.0,10.6,0,-0.35],
  ['Cocina',6.6,7.4,0,-1.75],
- VER==='B'?['Pie de la escalera',3.05,3.8,0,1.77]:['Pie de la escalera',4.55,3.9,0,2.0],
+ VER==='B'?['Pie de la escalera',3.05,3.8,0,1.77]:['Pie de la escalera',1.63,10.66,0,Math.atan2(-0.896,0.444),0.18],
  ...(VER==='B'?[['Aseo bajo la escalera',2.55,10.9,0,-1.85],['Lavandería',1.2,3.7,0,-1.72,-0.12],['Despensa',3.55,3.35,0,-1.65,-0.12]]:[]),
  ['Dormitorio 1',6.4,19.2,0,0.15],['Perchero',...(()=>{const b=lerp(S0,S1,.8);return [b[0]+sN_[0]*2.4+CX,b[1]+sN_[1]*2.4+CY];})(),0,Math.atan2(-sN_[1],-sN_[0]),-0.12],['Dormitorio 2 (bebé)',8.9,14.2,0,1.9,-0.25],['Vestidor',...(VER==='B'?VI(.2,1.3):[4.6,12.4]),0,VER==='B'?Math.atan2(VU[1],VU[0])+.15:1.15,-0.12],
  ['Distribuidor (planta 1)',1.9,11.6,1,0.9],
@@ -1134,6 +1165,7 @@ function setMode(m){mode=m;for(const [id,k] of [['mPaseo','walk'],['mMaq','orbit
   if(m==='plan'){setLevel(planLvl);lastRoom='plan';roomEl.innerHTML=`<b>Plano</b><span>Corte a 1,40 m · pellizca para acercar</span>`;}else labEl.innerHTML='';
   if(m==='orbit'){cam.position.set(18,14,22);orbit.target.set(0,2.5,0);}}
 let SHOWREF=true;document.getElementById('mRef').onclick=e=>{SHOWREF=!SHOWREF;e.currentTarget.setAttribute('aria-pressed',SHOWREF);MEAS.visible=PEOPLE.visible=SHOWREF;};
+window.__shot=(px,py,pz,tx,ty,tz,f)=>{setMode('orbit');orbit.minDistance=1;orbit.maxPolarAngle=Math.PI*.6;cam.position.set(px,py,pz);orbit.target.set(tx,ty,tz);if(f){cam.fov=f;cam.updateProjectionMatrix();}orbit.update();};
 document.getElementById('mPaseo').onclick=()=>setMode('walk');document.getElementById('mMaq').onclick=()=>setMode('orbit');document.getElementById('mPlano').onclick=()=>setMode('plan');
 
 /* ================= plano de situación ================= */
@@ -1143,7 +1175,7 @@ const me=()=>document.getElementById('me');
 
 /* ================= perchero anclado al costado de la escalera, hacia el vestíbulo ================= */
 {const base=lerp(S0,S1,.8),n=sN_;
- const c=[base[0]+n[0]*(SW/2+.03),base[1]+n[1]*(SW/2+.03)],G=new THREE.Group();
+ const po=VER==='B'?SW/2+.03:.63,c=[base[0]+n[0]*po,base[1]+n[1]*po],G=new THREE.Group();
  const bar=new THREE.Mesh(new THREE.BoxGeometry(1.2,.12,.03),M.oak);bar.position.set(0,1.72,0);G.add(bar);
  const cols=[0x34495e,0x8b5a2b,0x6b705c,0xa63d2f];
  for(let k=0;k<5;k++){const x=-.48+k*.24,h=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.12,6),M.frame);h.rotation.x=Math.PI/2;h.position.set(x,1.72,.06);G.add(h);
