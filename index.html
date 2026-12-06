@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casa Ferrería</title>
+<meta name="description" content="Casa Ferrería: comparador del plano de los arquitectos y la propuesta alternativa, en plano, maqueta 3D y visita virtual.">
+<meta property="og:title" content="Casa Ferrería">
+<meta property="og:description" content="Plano, maqueta 3D y visita virtual de las dos versiones de la vivienda.">
+<meta property="og:image" content="capturas/mosaico.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mesa de trabajo del estudio, clara y directa
+   IDEA: dos láminas sobre la mesa, la de los arquitectos y la propuesta, una al lado de la otra
+   PICTURE: los dos visores (plano, maqueta o visita) lado a lado
+   COLOUR and TYPE: papel cálido, azul para A, rojo teja para B; Figtree
+   LAYOUT: controles arriba, visores a casi toda la altura, cambios y superficies debajo */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#151716);--ink:light-dark(#1c1f1c,#ecebe6);--mute:light-dark(#5d625c,#a6aaa3);--line:light-dark(#dcd8cf,#343833);--card:light-dark(#fff,#1d201e);--a:#2f5d8a;--b:#b3381f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Figtree',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,3vw,32px) max(4vw,14px);max-width:1500px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:22px;margin:0 0 10px;font-weight:800}
+p{max-width:70ch;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{font:600 15px Figtree,system-ui;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--b);outline-offset:-3px}
+#verSeg button[data-v=a][aria-pressed=true]{background:var(--a);color:#fff}#verSeg button[data-v=b][aria-pressed=true]{background:var(--b);color:#fff}
+.sub{color:var(--mute)}
+</style>
+<header class="band">
+<h1>Casa Ferrería</h1>
+<p class="sub">A es el plano actual de los arquitectos. B es la propuesta alternativa: aseo bajo la escalera, lavandería en armario y despensa pequeña, y tabiques de la zona de noche paralelos a la fachada. Compara en plano, maqueta o visita virtual.</p>
+<div class="bar">
+ <div class="seg" id="modeSeg" role="group" aria-label="Vista"><button data-m="plano" aria-pressed="true">Plano</button><button data-m="maqueta" aria-pressed="false">Maqueta</button><button data-m="visita" aria-pressed="false">Visita</button></div>
+ <div class="seg" id="verSeg" role="group" aria-label="Versión"><button data-v="a" aria-pressed="true">Versión A</button><button data-v="b" aria-pressed="false">Versión B</button></div>
+</div>
+</header>
+
+<style>
+.panes{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0 max(4vw,14px);max-width:1500px;margin:0 auto}
+.panes.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-weight:700}
+.ph .tag{color:#fff;border-radius:999px;padding:2px 10px;font-size:13px}
+.ph a{font-size:13px;color:var(--mute)}
+.pane iframe{width:100%;height:min(78vh,820px);border:0;display:block;background:#cfe0ea}
+@media(max-width:600px){.pane iframe{height:72vh}}
+</style>
+<section class="panes" id="panes"></section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 32px}
+.chg{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.chg li{border-left:3px solid var(--b);padding-left:12px}
+.chg b{display:block}
+.h3{font-size:17px;margin:14px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.t td{font-weight:800;border-top:2px solid var(--ink)}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+</style>
+<section class="band">
+<div class="cols">
+<div>
+<h2>Qué cambia en la versión B</h2>
+<h3 class="h3">Planta baja</h3>
+<ul class="chg">
+<li><b>Escalera más corta y girada</b>Pasa de 4,8 a 4,3 m de largo y gira unos 12º alrededor del desembarco, de modo que el arranque se aparta de la cocina hacia el vestíbulo.</li>
+<li><b>Aseo bajo la escalera</b>Ocupa el tramo alto de la escalera, con unos 2,5 m² y puerta en el frente, donde hay altura de sobra. El inodoro queda a media altura del tramo y el lavabo junto a la puerta.</li>
+<li><b>Lavandería dentro de un armario</b>Toda la lavandería cabe en un armario de 2 m en la esquina de la casa del lado de la caseta, como el de la foto: puertas de roble con tirador negro, lavadora, encimera, baldas con toallas y cestos. Sustituye al cuarto de lavadero de 6,87 m².</li>
+<li><b>Despensa pequeña</b>Un cuarto de unos 3 m² pegado a la cocina, con puerta a ella, como el de la foto: muebles bajos blancos en L con encimera de roble, cajones, botellero y cestas de alambre, baldas abiertas con botes de cristal y cestos de mimbre, y un colgador junto a la puerta. El resto del antiguo lavadero y del aseo queda abierto a la cocina y al paso desde el vestíbulo.</li>
+<li><b>Corredera entre el día y la noche</b>Una puerta corredera de roble con franja de vidrio mate, separa el salón de la zona del baño, el vestidor y los dormitorios. La guía y la hoja van por el lado del vestidor, así que desde el salón solo se ve el hueco en la pared.</li>
+<li><b>Zona de noche ortogonal</b>Los tabiques del baño, del dormitorio 2 y del dormitorio 1 van ahora paralelos entre sí y a la fachada sur, en vez de en diagonal. El tabique del vestidor se endereza a medias: el vestidor pasa de 2,8 m de ancho junto al salón a 1,8 m junto al dormitorio 1, sin el embudo de antes y con unos 1,75 m de paso libre hasta la habitación. Las piezas quedan rectangulares y más fáciles de amueblar. Se mantienen las conexiones del plano de los arquitectos: el dormitorio 2 hace de dormitorio o vestidor y comunica directamente con el dormitorio 1, y los dos tienen también puerta al vestidor de paso.</li>
+</ul>
+<h3 class="h3">Planta primera</h3>
+<p class="sub" style="margin-bottom:10px">Respecto al plano de los arquitectos. En el modelo estos cambios están también en la versión A, para que la comparación se centre en la planta baja.</p>
+<ul class="chg">
+<li><b>Dormitorio 3 cerrado</b>El hueco abierto que tenía hacia el distribuidor y la escalera pasa a ser pared. Se entra por su puerta junto al baño 2.</li>
+<li><b>Despachos independientes</b>El tabique entre los dos despachos llega hasta la fachada del corredor, así que cada despacho queda separado del otro.</li>
+<li><b>Puertas acristaladas al corredor</b>Cada despacho tiene su propia puerta de vidrio, de algo más de 1 m, hacia la terraza. El despacho 2 conserva una ventana junto a la suya.</li>
+<li><b>Despachos más equilibrados</b>El tabique entre ellos es menos inclinado: el despacho 1 pasa de unos 14,8 a 13,1 m² y deja de hacer embudo (unos 2,8 m de ancho junto al baño y 2,3 m junto a la terraza), y el despacho 2 sube de 9,6 a 11,0 m². Al despacho 1 se entra por un pequeño paso que se suma al distribuidor.</li>
+<li><b>Escalera exterior al jardín</b>Una escalera de madera baja desde el corredor, pegada a la fachada este, hasta la terraza con pérgola junto al salón.</li>
+</ul>
+
+</div>
+<div>
+<h2>Superficies útiles</h2>
+<h3 class="h3">Planta baja</h3>
+<table><thead><tr><th>Versión A</th><th class="n">m²</th><th>Versión B</th><th class="n">m²</th></tr></thead><tbody id="tb"></tbody></table>
+<h3 class="h3">Planta primera</h3>
+<table><thead><tr><th>Estancia</th><th class="n">A</th><th class="n">B</th></tr></thead><tbody id="tb1"></tbody></table>
+<p class="note">A: superficies del plano de los arquitectos. B: medidas sobre el modelo y calibradas con A, por eso son aproximadas. La lavandería es un armario y su superficie se descuenta de la cocina. La planta primera es igual en A y en B. Respecto al plano de los arquitectos, los despachos tienen el tabique menos inclinado (13,06 y 11,03 m² en vez de 14,83 y 9,63 m²), puertas acristaladas al corredor, y el distribuidor gana el paso a la puerta del despacho 1; son medidas aproximadas.</p>
+</div>
+</div>
+</section>
+<script>
+{
+const DATA={"a": [{"n": "Escalera", "a": 7.17, "l": 0}, {"n": "Lavadero", "a": 6.87, "l": 0}, {"n": "Aseo", "a": 3.94, "l": 0}, {"n": "Cocina", "a": 18.04, "l": 0}, {"n": "Salón-comedor", "a": 36.37, "l": 0}, {"n": "Baño 1", "a": 5.38, "l": 0}, {"n": "Dormitorio 2", "a": 11.28, "l": 0}, {"n": "Dormitorio 1", "a": 11.98, "l": 0}, {"n": "Vestidor", "a": 11.27, "l": 0}, {"n": "Vestíbulo de acceso", "a": 12.45, "l": 0}, {"n": "Dormitorio 3", "a": 18.07, "l": 1}, {"n": "Baño 2", "a": 8.61, "l": 1}, {"n": "Despacho 1", "a": 13.06, "l": 1}, {"n": "Despacho 2", "a": 11.03, "l": 1}, {"n": "Corredor (terraza)", "a": 13.59, "l": 1}, {"n": "Distribuidor", "a": 15.05, "l": 1}], "b": [{"n": "Escalera", "a": 2.72, "l": 0}, {"n": "Aseo (bajo escalera)", "a": 2.23, "l": 0}, {"n": "Lavandería", "a": 1.24, "l": 0}, {"n": "Despensa", "a": 2.81, "l": 0}, {"n": "Cocina", "a": 25.63, "l": 0}, {"n": "Salón-comedor", "a": 31.49, "l": 0}, {"n": "Baño 1", "a": 5.79, "l": 0}, {"n": "Dormitorio 2", "a": 10.08, "l": 0}, {"n": "Dormitorio 1", "a": 10.57, "l": 0}, {"n": "Vestidor", "a": 11.25, "l": 0}, {"n": "Vestíbulo de acceso", "a": 19.99, "l": 0}, {"n": "Dormitorio 3", "a": 18.07, "l": 1}, {"n": "Baño 2", "a": 8.61, "l": 1}, {"n": "Despacho 1", "a": 13.06, "l": 1}, {"n": "Despacho 2", "a": 11.03, "l": 1}, {"n": "Corredor (terraza)", "a": 13.59, "l": 1}, {"n": "Distribuidor", "a": 15.05, "l": 1}]};
+const f=n=>n.toFixed(2).replace('.',',');
+{const A=DATA.a.filter(r=>r.l===0),B=DATA.b.filter(r=>r.l===0),n=Math.max(A.length,B.length);let h='';
+ for(let i=0;i<n;i++){const x=A[i],y=B[i];h+=`<tr><td>${x?x.n:''}</td><td class="n">${x?f(x.a):''}</td><td>${y?y.n:''}</td><td class="n">${y?f(y.a):''}</td></tr>`;}
+ const s=v=>v.reduce((t,r)=>t+r.a,0);h+=`<tr class="t"><td>Total</td><td class="n">${f(s(A))}</td><td></td><td class="n">≈${f(s(B))}</td></tr>`;document.getElementById('tb').innerHTML=h;}
+{const A=DATA.a.filter(r=>r.l===1),B=DATA.b.filter(r=>r.l===1);let h='';const inn=r=>!r.n.startsWith('Corredor');
+ A.filter(inn).forEach((x,i)=>{const y=B.find(z=>z.n===x.n);h+=`<tr><td>${x.n}</td><td class="n">${f(x.a)}</td><td class="n">${y?f(y.a):''}</td></tr>`;});
+ const s=v=>v.filter(inn).reduce((t,r)=>t+r.a,0);h+=`<tr class="t"><td>Total interior</td><td class="n">${f(s(A))}</td><td class="n">${f(s(B))}</td></tr>`;
+ const ca=A.find(r=>!inn(r)),cb=B.find(r=>!inn(r));if(ca)h+=`<tr><td>Corredor</td><td class="n">${f(ca.a)}</td><td class="n">${cb?f(cb.a):''}</td></tr>`;document.getElementById('tb1').innerHTML=h;}
+let mode='plano',ver='a';
+const panes=document.getElementById('panes');
+const two=()=>panes.clientWidth>=900;
+function pane(v){const d=document.createElement('div');d.className='pane';const url=`visita.html#${v}-${mode}`;
+  d.innerHTML=`<div class="ph"><span class="tag" style="background:${v==='a'?'var(--a)':'var(--b)'}">${v==='a'?'Versión A · arquitectos':'Versión B · propuesta'}</span><a href="${url}" target="_blank" rel="noopener">Abrir a pantalla completa</a></div>`;
+  const fr=document.createElement('iframe');fr.title=v==='a'?'Versión A':'Versión B';fr.src=url;fr.setAttribute('allow','fullscreen');d.appendChild(fr);return d;}
+function render(){panes.innerHTML='';const t=two();panes.classList.toggle('two',t);document.getElementById('verSeg').style.display=t?'none':'inline-flex';
+  if(t){panes.appendChild(pane('a'));panes.appendChild(pane('b'));}else panes.appendChild(pane(ver));}
+document.querySelectorAll('#modeSeg button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;document.querySelectorAll('#modeSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));render();}));
+document.querySelectorAll('#verSeg button').forEach(b=>b.addEventListener('click',()=>{ver=b.dataset.v;document.querySelectorAll('#verSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));render();}));
+let lastTwo=null;const ro=new ResizeObserver(()=>{const t=two();if(t!==lastTwo){lastTwo=t;render();}});ro.observe(panes);
+}
+</script>
+</body>
+</html>
