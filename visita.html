@@ -558,7 +558,7 @@ if(VER==='B'){
   bath(null,[-0.2,3.7],[-0.2,2.95],90,F0);
   wardrobe(8.1,13.42,-25.7,2.3,F0);crib(7.62,16.45,72,F0);changer(9.45,15.9,80.5+180,F0);
   {const rg=tr([8.5,15.4]);const g=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,.01,32),mRug);g.position.set(rg[0],F0+.006,rg[1]);scene.add(g);}
-  furn(4.6,15.6,.6,2.4,2.3,F0,64,M.white); // armario del vestidor
+  furn(4.6,15.6,2.4,.6,2.3,F0,64,M.white); // armario del vestidor (largo paralelo a la fachada, dentro del muro)
 }
 // planta primera
 bedSet(5.81,8.47,155,1.6,2.05,F1,2); // cabecero contra el tabique del baño 2{const c=tr([6.4,6.05]),r=8.4*Math.PI/180;box(c[0],c[1],1.4,.48,.85,F1,r,M.oak,false);}
@@ -587,20 +587,21 @@ window._leds=()=>{const mL=new THREE.MeshBasicMaterial({color:0xfffbf0});ROOMS.f
 /* chimenea de ladrillo recuperado (referencia de fachadas) */
 {const c=tr([5.2,12.75]);const top=roofZ(c)+1.0,b0=ceilZ(c);box(c[0],c[1],.7,.6,top-b0,b0,0,M.brick);box(c[0],c[1],.9,.8,.1,top,0,M.slate);}
 
-/* ================= placas solares en el faldón sur (el bien orientado) ================= */
+/* ================= placas solares en el faldón corto, al suroeste (el bien orientado según el norte del plano B01) ================= */
 const tPV=tex(128,216,(g,w,h)=>{g.fillStyle='#16202e';g.fillRect(0,0,w,h);g.strokeStyle='#5c6b80';g.lineWidth=1.5;for(let i=1;i<6;i++){g.beginPath();g.moveTo(i*w/6,0);g.lineTo(i*w/6,h);g.stroke();}for(let j=1;j<10;j++){g.beginPath();g.moveTo(0,j*h/10);g.lineTo(w,j*h/10);g.stroke();}g.strokeStyle='#c9ced4';g.lineWidth=6;g.strokeRect(0,0,w,h);});
 const mPV=new THREE.MeshStandardMaterial({map:tPV,roughness:.25,metalness:.35});
 function pvPanel(p,yTop,xAx,nrm){const x=new THREE.Vector3(...xAx).normalize(),y=new THREE.Vector3(...nrm).normalize(),z=new THREE.Vector3().crossVectors(x,y).normalize();
   const m=new THREE.Mesh(new THREE.BoxGeometry(1.0,.04,1.7),[M.frame,M.frame,mPV,M.frame,M.frame,M.frame]);m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));m.position.set(p[0],yTop,p[1]);m.castShadow=true;scene.add(m);return m;}
 let nPVcasa=0;
-{const inner=offsetPoly(RR,-.45),k=Math.sqrt(1+sN*sN),rowH=1.72/k,chim=tr([5.2,12.75]);
- const ccH=cen(RR),a0=w[0]*(ccH[0]-R0[0])+w[1]*(ccH[1]-R0[1]);
- for(let r=0;r<5;r++){const b=.5+rowH/2+r*(rowH+.04);
-   for(let a=a0-6.24+.52;a<a0+6.24;a+=1.04){const c=[R0[0]-u[0]*b+w[0]*a,R0[1]-u[1]*b+w[1]*a];
-     const cs=[[-.5,-rowH/2],[.5,-rowH/2],[.5,rowH/2],[-.5,rowH/2]].map(([da,db])=>[c[0]+w[0]*da-u[0]*db,c[1]+w[1]*da-u[1]*db]);
-     if(!cs.every(q=>inPoly(q,inner)&&dd(q)>.3))continue;
-     if(cs.some(q=>len(sub(q,chim))<.9))continue;
-     pvPanel(c,roofZ(c)+.07,[w[0],0,w[1]],[-sN*u[0],1,-sN*u[1]]);nPVcasa++;}}}
+{const inner=offsetPoly(RR,-.3),k=Math.sqrt(1+sS*sS),MAXPV=18;   // faldón corto, orientado al suroeste (~225°): filas ajustadas a su forma de trapecio
+ const at=(b,a)=>[R0[0]+u[0]*b+w[0]*a,R0[1]+u[1]*b+w[1]*a];
+ const span=b=>{let lo=null,hi=null;for(let a=-9;a<=9;a+=.02){if(inPoly(at(b,a),inner)){if(lo===null)lo=a;hi=a;}}return lo===null?null:[lo,hi];};
+ const rows=[];let b=.3;
+ while(true){let best=null;for(const [pw,ph] of [[1.0,1.7],[1.7,1.0]]){const rh=ph/k,s0=span(b),s1=span(b+rh);if(!s0||!s1)continue;
+     const lo=Math.max(s0[0],s1[0]),hi=Math.min(s0[1],s1[1]),n=Math.floor((hi-lo+.03)/(pw+.03));if(n>0&&(!best||n*pw*ph>best.n*best.pw*best.ph))best={pw,ph,rh,n,lo,hi,b};}
+   if(!best)break;rows.push(best);b+=best.rh+.03;}
+ for(const r of rows){const tot=r.n*r.pw+(r.n-1)*.03,a0=(r.lo+r.hi)/2-tot/2+r.pw/2;
+   for(let i=0;i<r.n&&nPVcasa<MAXPV;i++){const c=at(r.b+r.rh/2,a0+i*(r.pw+.03));const m=pvPanel(c,roofZ(c)+.07,[w[0],0,w[1]],[sS*u[0],1,sS*u[1]]);m.scale.set(r.pw,1,r.ph/1.7);nPVcasa++;}}}
 
 /* ================= terraza con pérgola junto a la cristalera del salón ================= */
 const DECK=T([[8.41,5.9],[9.19,10.6],[12.74,10.01],[11.96,5.31]]);
@@ -646,7 +647,7 @@ function ground(x,z){const p=[x,z];let h=natural(p);
   const dp=len(sub(p,POOLc));h=POOLlev+(h-POOLlev)*sstep(4.2,8,dp);
   {let dd=inPoly(p,DECK)?0:Infinity;if(dd)for(let i=0;i<DECK.length;i++)dd=Math.min(dd,segDist0(p,DECK[i],DECK[(i+1)%DECK.length]));h=.035+(h-.035)*sstep(1.0,6.5,dd);} // explanada bajo la terraza
   return h;}
-window.__g=(x,y)=>{const c=tr([x,y]);return ground(c[0],c[1]);};window.__PL=()=>POOLlev;
+window.__g=(x,y)=>{const c=tr([x,y]);return ground(c[0],c[1]);};window.__PL=()=>POOLlev;window.__dbg=()=>({scene,P,THREE});window.__npv=()=>nPVcasa;window.__roof=()=>({RR,R0,u,w,sS,sN});window.__ES=(x,y)=>ES(tr([x,y]));window.__nat=(x,y)=>natural(tr([x,y]));
 function segDist0(p,a,b){const ab=sub(b,a),ap=sub(p,a),t=Math.max(0,Math.min(1,(ap[0]*ab[0]+ap[1]*ab[1])/(ab[0]**2+ab[1]**2||1)));return len(sub(p,[a[0]+ab[0]*t,a[1]+ab[1]*t]));}
 // cinta que se adapta al terreno (carretera, caminos, río, vía)
 function ribbon(ptsW,wd,mat,yfn,uvL=4){const pos=[],uv=[],idx=[];let acc=0;
@@ -888,35 +889,59 @@ const XG=[];  // objetos del jardín para el plano de situación
  const sIn=(t,off)=>[SW[0]+su[0]*t+sin_[0]*off,SW[1]+su[1]*t+sin_[1]*off];
  {const gate=lerp(along(tG0,0),along(tG1,0),.5);
   const strip=(a2,b2,w_)=>{a2=tr(a2);b2=tr(b2);const n=Math.max(2,Math.ceil(len(sub(b2,a2))));const pts_=[];for(let i=0;i<=n;i++)pts_.push(lerp(a2,b2,i/n));ribbon(pts_,w_,M.gravel,gy(.035),3);};
-  strip(gate,sIn(4,2.6),3.0);strip(sIn(3,2.6),sIn(14.0,2.6),3.2);
+  strip(gate,sIn(4,2.6),3.0);window.__gate=gate;strip(sIn(3,2.6),sIn(14.0,2.6),3.2);
   // bordillo de troncos a ambos lados de la rodada
   for(const o of [1.0,4.2]){const S=seg(sIn(3,o),sIn(13.4,o));subs(S,2.2).forEach(P_=>{const lg=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,P_.L,8),M.wood);lg.rotation.z=Math.PI/2;const gg=new THREE.Group();gg.add(lg);gg.position.set(P_.c[0],.1,P_.c[1]);gg.rotation.y=-S.ang;scene.add(gg);});}
   // senda de grava del aparcamiento a la puerta de la casa
-  strip(sIn(6,4.3),[P.F[0]+CX-.4,P.F[1]+CY+.6],1.4);
+  {// camino peatonal permanente, gris liso: portilla → puerta principal
+   const mP=new THREE.MeshStandardMaterial({color:0x8e8e8a,roughness:.95});
+   const path=(pl)=>{const cv=new THREE.CatmullRomCurve3(pl.map(q=>{const w_=tr(q);return new THREE.Vector3(w_[0],0,w_[1]);}));ribbon(cv.getPoints(60).map(v=>[v.x,v.z]),1.2,mP,gy(.045),3);};
+   path([gate,[1.2,20.5],[0.2,16.5],[-0.5,12.6],[-0.6,10.7],[-0.12,9.66]]);}
   /* ---- tendejón para dos coches con poste de carga y placas solares ---- */
   const cAng=Math.atan2(su[1],su[0]);
   strip(sIn(13.6,3.7),sIn(20.4,3.7),6.8);                 // explanada nivelada de grava
   // local x: a lo largo de la cuesta (cuesta abajo = +x); local z: a lo ancho, dos plazas (z<0 hacia dentro de la finca)
-  const T=new THREE.Group();const tw=M.wood,PH=x=>2.7-x*.094;
-  for(const x of [-2.9,2.9])for(const z of [-3.0,0,3.0]){const h=PH(x)-.08;const p=new THREE.Mesh(new THREE.BoxGeometry(.15,h,.15),tw);p.position.set(x,h/2,z);T.add(p);}
-  for(const x of [-2.9,2.9]){const bm=new THREE.Mesh(new THREE.BoxGeometry(.14,.2,6.5),tw);bm.position.set(x,PH(x)-.14,0);T.add(bm);}
-  const phi=Math.atan2(.6,6.4);
-  for(const z of [-3.0,-1.5,0,1.5,3.0]){const rf=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(6.6,.62),.16,.08),tw);rf.position.set(0,PH(0)-.03,z);rf.rotation.z=-phi;T.add(rf);}
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(6.9,.06,6.8),[M.fascia,M.fascia,M.tile,new THREE.MeshStandardMaterial({color:0xd8cfc0}),M.fascia,M.fascia]);roof.position.set(0,PH(0)+.09,0);roof.rotation.z=-phi;T.add(roof);
-  for(let i=0;i<3;i++)for(let j=0;j<6;j++){const x=(-1.76+i*1.76)*Math.cos(phi),z=-2.6+j*1.04;const m=new THREE.Mesh(new THREE.BoxGeometry(1.7,.04,1.0),[M.frame,M.frame,mPV,M.frame,M.frame,M.frame]);
-    m.position.set(x,PH(x)+.18,z);m.rotation.z=-phi;T.add(m);}
+  // estructura ligera desmontable de madera: postes de madera laminada sobre herrajes atornillados a dados prefabricados apoyados en la grava; cubierta de panel sándwich imitación teja roja; sin cimentación ni cerramientos
+  const T=new THREE.Group();const PH=x=>2.6-x*.094,phi=Math.atan2(.6,6.4),tw=M.wood;
+  const stl=new THREE.MeshStandardMaterial({color:0x5a5e62,roughness:.45,metalness:.6}),pre=new THREE.MeshStandardMaterial({color:0xb9b6ae,roughness:.95});
+  const B=(w,h,d,x,y,z,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);T.add(m);return m;};
+  for(const x of [-2.9,2.9])for(const z of [-3.0,0,3.0]){
+    B(.42,.22,.42,x,.08,z,pre);                                   // dado prefabricado, sólo apoyado
+    B(.2,.012,.2,x,.196,z,stl);for(const sx of [-1,1])B(.008,.22,.15,x+sx*.075,.31,z,stl);   // herraje en U atornillado
+    for(const dx of [-.07,.07])for(const dz of [-.07,.07]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.05,6),stl);b.position.set(x+dx,.215,z+dz);T.add(b);}
+    for(const dz of [-.04,.04]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.18,6),stl);b.rotation.x=Math.PI/2;b.position.set(x,.36,z+dz);b.rotation.z=Math.PI/2;T.add(b);}
+    const h=PH(x)-.42;B(.14,h,.14,x,.3+h/2,z,tw);                // poste de madera laminada 14x14
+    for(const sz of [-1,1]){if((z===-3&&sz<0)||(z===3&&sz>0))continue;const br=B(.08,.95,.08,x,PH(x)-.6,z+sz*.34,tw);br.rotation.x=sz*.78;}  // tornapuntas
+  }
+  for(const x of [-2.9,2.9])B(.14,.22,6.6,x,PH(x)-.18,0,tw);     // vigas
+  for(const z of [-3.0,-1.5,0,1.5,3.0]){const r=B(Math.hypot(6.8,.64),.14,.08,0,PH(0)-.02,z,tw);r.rotation.z=-phi;}   // correas
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(7.0,.05,6.9),[tw,tw,M.tile,new THREE.MeshStandardMaterial({color:0xd8cfc0}),tw,tw]);roof.position.set(0,PH(0)+.08,0);roof.rotation.z=-phi;T.add(roof);
+  for(const sz of [-1,1]){const f=B(7.0,.16,.03,0,PH(0)+.04,sz*3.46,tw);f.rotation.z=-phi;}
+  // 8 placas (completan las 11 del faldón suroeste)
+  for(let i=0;i<2;i++)for(let j=0;j<4;j++){const x=(-.88+i*1.76)*Math.cos(phi),z=-1.56+j*1.04;
+    const m=new THREE.Mesh(new THREE.BoxGeometry(1.7,.04,1.0),[M.frame,M.frame,mPV,M.frame,M.frame,M.frame]);m.position.set(x,PH(x)+.17,z);m.rotation.z=-phi;T.add(m);}
   // poste de carga en el medio de las dos plazas, al frente
   {const pc=new THREE.Mesh(new THREE.BoxGeometry(.2,1.35,.28),M.white);pc.position.set(2.55,.68,0);T.add(pc);
    const sc=new THREE.Mesh(new THREE.BoxGeometry(.02,.32,.2),M.dark);sc.position.set(2.44,1.05,0);T.add(sc);
    const led=new THREE.Mesh(new THREE.BoxGeometry(.025,.02,.12),new THREE.MeshBasicMaterial({color:0x3cff7a}));led.position.set(2.44,1.27,0);T.add(led);
    const cbl=[];for(let k=0;k<=12;k++){const t=k/12;cbl.push(new THREE.Vector3(2.45-t*.6,.9-Math.sin(t*Math.PI)*.45,-t*.75));}
    T.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cbl),20,.018,6),M.dark));}
-  // coche gris aparcado de frente, cuesta abajo, cargando
-  {const car=new THREE.Group();const paint=new THREE.MeshStandardMaterial({color:0x8e9499,roughness:.35,metalness:.6}),glass=new THREE.MeshStandardMaterial({color:0x22282c,roughness:.1,metalness:.3}),tyre=new THREE.MeshStandardMaterial({color:0x1d1d1d,roughness:.9});
-   const body=new THREE.Mesh(new THREE.BoxGeometry(4.7,.75,1.9),paint);body.position.y=.65;car.add(body);
-   const cab=new THREE.Mesh(new THREE.BoxGeometry(2.8,.55,1.7),glass);cab.position.set(-.25,1.25,0);car.add(cab);
-   const rf=new THREE.Mesh(new THREE.BoxGeometry(2.4,.06,1.62),paint);rf.position.set(-.35,1.53,0);car.add(rf);
-   for(const x of [-1.5,1.5])for(const z of [-.85,.85]){const w_=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.25,16),tyre);w_.rotation.x=Math.PI/2;w_.position.set(x,.37,z);car.add(w_);}
+  // coche eléctrico tipo SUV coupé, aparcado de frente cuesta abajo, cargando
+  {const car=new THREE.Group();const paint=new THREE.MeshStandardMaterial({color:0xb8c3cb,roughness:.28,metalness:.65}),glass=new THREE.MeshStandardMaterial({color:0x1d2428,roughness:.08,metalness:.4}),
+     tyre=new THREE.MeshStandardMaterial({color:0x1b1b1b,roughness:.9}),rim=new THREE.MeshStandardMaterial({color:0x3b3f43,roughness:.3,metalness:.8}),lamp=new THREE.MeshStandardMaterial({color:0xf4f8ff,emissive:0xdfe9ff,emissiveIntensity:.6}),
+     red=new THREE.MeshStandardMaterial({color:0x8a1010,emissive:0x5a0000,emissiveIntensity:.5});
+   const L=4.75,W=1.92;const prof=[[-2.37,.42],[-2.40,.80],[-2.28,1.02],[-1.75,1.12],[-1.25,1.30],[-.55,1.62],[.55,1.64],[1.35,1.33],[2.05,1.0],[2.36,.88],[2.40,.55],[2.32,.38],[1.95,.34],[1.58,.62],[1.05,.62],[.72,.34],[-.72,.34],[-1.05,.62],[-1.58,.62],[-1.95,.34],[-2.32,.36]];
+   const sh=new THREE.Shape(prof.map(([x,y])=>new THREE.Vector2(x,y)));
+   const g=new THREE.ExtrudeGeometry(sh,{depth:W-.16,bevelEnabled:true,bevelThickness:.08,bevelSize:.06,bevelSegments:3});g.translate(0,0,-(W-.16)/2);const body=new THREE.Mesh(g,paint);car.add(body);
+   const wp=[[-1.65,1.14],[-1.2,1.29],[-.55,1.58],[.5,1.6],[1.25,1.32],[1.6,1.13]];const ws=new THREE.Shape(wp.map(([x,y])=>new THREE.Vector2(x,y)));
+   for(const sz of [-1,1]){const wg=new THREE.Mesh(new THREE.ShapeGeometry(ws),glass);wg.position.z=sz*(W/2+.025);if(sz<0)wg.rotation.y=Math.PI,wg.scale.x=-1;car.add(wg);}
+   const top=new THREE.Mesh(new THREE.BoxGeometry(1.05,.02,W-.25),glass);top.position.set(0,1.655,0);car.add(top);
+   const wsF=new THREE.Mesh(new THREE.BoxGeometry(.03,.62,W-.3),glass);wsF.position.set(1.0,1.42,0);wsF.rotation.z=.95;car.add(wsF);
+   const wsR=new THREE.Mesh(new THREE.BoxGeometry(.03,.6,W-.3),glass);wsR.position.set(-.95,1.42,0);wsR.rotation.z=-1.05;car.add(wsR);
+   for(const sz of [-1,1]){const hl=new THREE.Mesh(new THREE.BoxGeometry(.04,.05,.42),lamp);hl.position.set(2.43,.86,sz*.62);car.add(hl);
+     const tl=new THREE.Mesh(new THREE.BoxGeometry(.04,.05,.5),red);tl.position.set(-2.45,1.0,sz*.55);car.add(tl);}
+   for(const x of [-1.5,1.5])for(const z of [-.84,.84]){const w_=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.26,24),tyre);w_.rotation.x=Math.PI/2;w_.position.set(x,.37,z);car.add(w_);
+     const r_=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.27,16),rim);r_.rotation.x=Math.PI/2;r_.position.set(x,.37,z);car.add(r_);}
    car.position.set(-.1,0,-1.55);T.add(car);}
   T.position.set(CPc[0],0,CPc[1]);T.rotation.y=-cAng;T.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});scene.add(T);
   // T se sitúa en la explanada nivelada (CPlev)
