@@ -135,7 +135,7 @@ const f=n=>n.toFixed(2).replace('.',',');
 let mode='plano',ver='a';
 const panes=document.getElementById('panes');
 const two=()=>panes.clientWidth>=900;
-function pane(v){const d=document.createElement('div');d.className='pane';const url=`visita.html?v=u18#${v}-${mode}`;
+function pane(v){const d=document.createElement('div');d.className='pane';const url=`visita.html?v=u19#${v}-${mode}`;
   d.innerHTML=`<div class="ph"><span class="tag" style="background:${v==='a'?'var(--a)':'var(--b)'}">${v==='a'?'Versión A · arquitectos':'Versión B · propuesta'}</span><a href="${url}" target="_blank" rel="noopener">Abrir a pantalla completa</a></div>`;
   const fr=document.createElement('iframe');fr.title=v==='a'?'Versión A':'Versión B';fr.src=url;fr.setAttribute('allow','fullscreen');d.appendChild(fr);return d;}
 function render(){panes.innerHTML='';const t=two();panes.classList.toggle('two',t);document.getElementById('verSeg').style.display=t?'none':'inline-flex';
